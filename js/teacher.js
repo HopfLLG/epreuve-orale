@@ -85,6 +85,11 @@ $('cb-open').addEventListener('change', async () => {
 const sumOf = (o) => (o ? CRITERIA.reduce((a, c) => a + (Number(o[c.key]) || 0), 0) : null);
 const aiPoints = (ai) => (ai ? Object.fromEntries(CRITERIA.map((c) => [c.key, ai[c.key]?.p ?? null])) : null);
 const fmtP = (n) => (n == null ? '–' : String(n).replace('.', ','));
+// Notenskala wie DS2 (build_ds2.py): 1 ab 87,5 %, 2 ab 75 %, 3 ab 62,5 %, 4 ab 50 %, 5 ab 20 %
+const SCALE = [[1, 87.5], [2, 75], [3, 62.5], [4, 50], [5, 20], [6, 0]];
+const MAXP = 12;
+const note = (pts) => (pts == null ? null : SCALE.find(([, pct]) => (pts / MAXP) * 100 >= pct - 1e-9)[0]);
+
 function status(s) {
   if (s.final) return ['fertig', 'bewertet'];
   if (s.ai) return ['ki', 'Vorschlag'];
@@ -108,6 +113,7 @@ function renderList() {
       el('td', 'num', fmtTime(s.dur1_s || 0) + (s.dur2_s ? ' + ' + fmtTime(s.dur2_s) : '')));
     const tdS = el('td'); tdS.append(el('span', 'badge ' + cls, txt)); tr.append(tdS);
     tr.append(el('td', 'num', pts == null ? '–' : fmtP(pts) + (s.final ? '' : ' ?')));
+    tr.append(el('td', 'num', pts == null ? '–' : '≈ ' + note(pts)));
     tr.addEventListener('click', () => { selId = s.id; renderList(); renderDetail(); });
     tb.append(tr);
   });
@@ -187,6 +193,7 @@ function updTotal() {
   let sum = 0, all = true;
   CRITERIA.forEach((c) => { const v = $('p-' + c.key)?.value; if (v === '' || v == null) all = false; else sum += Number(v); });
   $('d-total').textContent = all ? fmtP(sum) : '–';
+  $('d-note-grade').textContent = all ? '· ≈ Note ' + note(sum) : '';
 }
 
 function audioBlock(box, s, part) {
@@ -233,12 +240,12 @@ $('b-del').addEventListener('click', async () => {
 
 // Tabelle für DS2_9e_Auswertung.xlsx: Name · 1 Oral Inhalt · 1 Oral Sprache
 $('b-copy').addEventListener('click', async () => {
-  const rows = [['Name', '1 Oral Inhalt', '1 Oral Sprache', 'Summe', 'Status']];
+  const rows = [['Name', '1 Oral Inhalt', '1 Oral Sprache', 'Summe', 'Note (ca.)', 'Status']];
   data.submissions.forEach((s) => {
     const p = s.final || aiPoints(s.ai);
     if (!p) { rows.push([s.student, '', '', '', 'neu']); return; }
     const spr = ['strategie', 'aussprache', 'wortschatz', 'grammatik'].reduce((a, k) => a + (Number(p[k]) || 0), 0);
-    rows.push([s.student, fmtP(p.inhalt), fmtP(spr), fmtP(sumOf(p)), s.final ? 'bewertet' : 'nur Vorschlag']);
+    rows.push([s.student, fmtP(p.inhalt), fmtP(spr), fmtP(sumOf(p)), note(sumOf(p)), s.final ? 'bewertet' : 'nur Vorschlag']);
   });
   const tsv = rows.map((r) => r.join('\t')).join('\n');
   try { await navigator.clipboard.writeText(tsv); toast('Kopiert – in Excel einfügen'); }

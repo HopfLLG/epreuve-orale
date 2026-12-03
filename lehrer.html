@@ -36,7 +36,7 @@
     <div class="tgrid">
       <div class="card" style="padding:8px 4px">
         <table class="list">
-          <thead><tr><th>Name</th><th>Abgabe</th><th class="num">Dauer</th><th>Status</th><th class="num">Punkte</th></tr></thead>
+          <thead><tr><th>Name</th><th>Abgabe</th><th class="num">Dauer</th><th>Status</th><th class="num">Punkte</th><th class="num" title="Notenskala DS2: 1 ab 10,5 · 2 ab 9 · 3 ab 7,5 · 4 ab 6 · 5 ab 2,5 P">Note</th></tr></thead>
           <tbody id="t-list"></tbody>
         </table>
         <p class="muted" id="t-empty" style="padding:12px" hidden>Noch keine Abgaben.</p>
@@ -67,7 +67,7 @@
           <label for="d-note">Notiz</label>
           <textarea id="d-note" rows="2"></textarea>
           <div class="row mt" style="justify-content:space-between">
-            <div class="total">Summe: <span id="d-total">–</span> / 12 P</div>
+            <div class="total">Summe: <span id="d-total">–</span> / 12 P <span class="muted" id="d-note-grade"></span></div>
             <button class="btn primary" id="b-save">Bewertung speichern</button>
           </div>
         </div>
