@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mündliche Prüfung – Lehrkraft</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="wrap">
+
+  <section id="s-login" class="card narrow">
+    <h1>Mündliche Prüfung · Lehrkraft</h1>
+    <form id="f-login" autocomplete="off">
+      <label for="in-tcode">Lehrkraftcode</label>
+      <input id="in-tcode" type="password" required>
+      <div class="row mt"><button class="btn primary" type="submit" id="b-login">Öffnen</button></div>
+      <div class="error" id="e-login" role="alert"></div>
+    </form>
+  </section>
+
+  <section id="s-main" hidden>
+    <div class="topbar">
+      <h1>Abgaben · <span id="t-exam"></span></h1>
+      <div class="row">
+        <label class="row" style="margin:0;font-weight:700"><input type="checkbox" id="cb-open"> Abgabe geöffnet</label>
+        <button class="btn small" id="b-copy">Punkte kopieren (Excel)</button>
+        <button class="btn small" id="b-reload">Aktualisieren</button>
+        <button class="btn small" id="b-logout">Abmelden</button>
+      </div>
+    </div>
+    <p class="muted" id="t-summary"></p>
+
+    <div class="tgrid">
+      <div class="card" style="padding:8px 4px">
+        <table class="list">
+          <thead><tr><th>Name</th><th>Abgabe</th><th class="num">Dauer</th><th>Status</th><th class="num">Punkte</th></tr></thead>
+          <tbody id="t-list"></tbody>
+        </table>
+        <p class="muted" id="t-empty" style="padding:12px" hidden>Noch keine Abgaben.</p>
+      </div>
+
+      <div class="card" id="c-detail">
+        <p class="muted" id="d-none">Links eine Abgabe auswählen.</p>
+        <div id="d-body" hidden>
+          <div class="row" style="justify-content:space-between">
+            <h2 id="d-name" style="margin:0"></h2>
+            <button class="btn small danger" id="b-del">Löschen</button>
+          </div>
+          <p class="muted" id="d-meta"></p>
+
+          <h3 class="mt">Teil 1 · Bildbeschreibung</h3>
+          <div id="d-audio1"></div>
+          <div class="transcript" id="d-tr1"></div>
+
+          <h3 class="mt">Teil 2 · Nachfrage</h3>
+          <p class="muted" id="d-q" style="margin-bottom:4px"></p>
+          <div id="d-audio2"></div>
+          <div class="transcript" id="d-tr2"></div>
+
+          <div id="d-ai-extra"></div>
+
+          <h3 class="mt">Bewertung <span class="muted" style="text-transform:none;letter-spacing:0">– Vorschlag übernommen, bitte prüfen</span></h3>
+          <div id="d-crit"></div>
+          <label for="d-note">Notiz</label>
+          <textarea id="d-note" rows="2"></textarea>
+          <div class="row mt" style="justify-content:space-between">
+            <div class="total">Summe: <span id="d-total">–</span> / 12 P</div>
+            <button class="btn primary" id="b-save">Bewertung speichern</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="dlg" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+    <h2 id="dlg-t"></h2>
+    <p id="dlg-p"></p>
+    <div class="row"><button class="btn primary" id="dlg-yes"></button><button class="btn" id="dlg-no"></button></div>
+  </div>
+</div>
+
+<script type="module" src="js/teacher.js"></script>
+</body>
+</html>

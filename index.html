@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Épreuve orale – Décris l’image</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="wrap">
+
+  <!-- 1 · Start -->
+  <section id="s-start" class="card narrow">
+    <h1>Épreuve orale · Décris l’image</h1>
+    <p class="muted">Classe 9e · Français</p>
+    <form id="f-start" autocomplete="off">
+      <label for="in-name">Prénom et nom</label>
+      <input id="in-name" type="text" maxlength="60" required>
+      <label for="in-code">Code de l’épreuve <span class="muted">(au tableau)</span></label>
+      <input id="in-code" type="text" maxlength="40" required autocapitalize="off" spellcheck="false">
+      <p class="note mt">Tu as besoin d’un micro (ou d’un casque avec micro). Ton navigateur va te demander l’accès au micro&nbsp;: clique sur <b>Autoriser</b>.</p>
+      <div class="row mt"><button class="btn primary" type="submit" id="b-start">Commencer</button></div>
+      <div class="error" id="e-start" role="alert"></div>
+    </form>
+  </section>
+
+  <!-- 2 · Prüfung -->
+  <section id="s-exam" hidden>
+    <div class="topbar">
+      <h1 id="t-title">Décris l’image</h1>
+      <span class="who" id="t-who"></span>
+    </div>
+    <div class="exam">
+      <div>
+        <div class="card picture">
+          <img id="img" alt="">
+          <p class="situation"><span id="t-situation"></span> <b id="t-task"></b></p>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="card recorder" aria-live="polite">
+          <div class="steps" aria-hidden="true"><span id="st1"></span><span id="st2"></span><span id="st3"></span></div>
+          <div class="phase" id="r-phase"></div>
+          <div class="question" id="r-question" hidden></div>
+          <div class="clock" id="r-clock">2:00</div>
+          <button class="recbtn" id="r-btn" type="button" aria-label="Enregistrer"><span class="dot"></span></button>
+          <div class="reclabel" id="r-label"></div>
+          <div class="meter" aria-hidden="true"><div id="r-meter"></div></div>
+          <div class="micok" id="r-mic">Parle un peu pour tester ton micro.</div>
+        </div>
+        <div class="card" id="c-check">
+          <h3>N’oublie pas</h3>
+          <ol class="checklist" id="t-check"></ol>
+        </div>
+        <div class="card">
+          <h3>Vocabulaire</h3>
+          <dl class="words" id="t-words"></dl>
+        </div>
+        <div class="card">
+          <h3>Expressions utiles</h3>
+          <div id="t-rm"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 3 · Abgabe -->
+  <section id="s-send" class="card narrow done" hidden>
+    <div class="big" aria-hidden="true">⏳</div>
+    <h1>Envoi en cours…</h1>
+    <p class="muted" id="send-info">Ne ferme pas la page.</p>
+    <div class="error" id="e-send" role="alert"></div>
+    <div class="row mt" style="justify-content:center"><button class="btn primary" id="b-retry" hidden>Réessayer</button></div>
+  </section>
+
+  <!-- 4 · Fertig -->
+  <section id="s-done" class="card narrow done" hidden>
+    <div class="big" aria-hidden="true">✅</div>
+    <h1>Merci&nbsp;!</h1>
+    <p>Ton enregistrement est bien arrivé chez Mme Hopf.<br>Tu peux fermer la page.</p>
+  </section>
+
+</main>
+
+<!-- Bestätigungsdialog -->
+<div class="overlay" id="dlg" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+    <h2 id="dlg-t"></h2>
+    <p id="dlg-p"></p>
+    <div class="row"><button class="btn primary" id="dlg-yes"></button><button class="btn" id="dlg-no"></button></div>
+  </div>
+</div>
+
+<script type="module" src="js/student.js"></script>
+</body>
+</html>
