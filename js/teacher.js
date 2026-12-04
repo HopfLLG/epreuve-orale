@@ -240,7 +240,7 @@ $('b-del').addEventListener('click', async () => {
 
 // Tabelle für DS2_9e_Auswertung.xlsx: Name · 1 Oral Inhalt · 1 Oral Sprache
 $('b-copy').addEventListener('click', async () => {
-  const rows = [['Name', '1 Oral Inhalt', '1 Oral Sprache', 'Summe', 'Note (ca.)', 'Status']];
+  const rows = [['Code', '1 Oral Inhalt', '1 Oral Sprache', 'Summe', 'Note (ca.)', 'Status']];
   data.submissions.forEach((s) => {
     const p = s.final || aiPoints(s.ai);
     if (!p) { rows.push([s.student, '', '', '', 'neu']); return; }

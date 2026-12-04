@@ -16,10 +16,10 @@ const st = {
 // ---------- Start ----------
 $('f-start').addEventListener('submit', async (ev) => {
   ev.preventDefault();
-  const name = $('in-name').value.trim().replace(/\s+/g, ' ');
+  const name = $('in-name').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
   const code = $('in-code').value.trim().toLowerCase();
   $('e-start').textContent = '';
-  if (name.length < 3 || !name.includes(' ')) { $('e-start').textContent = 'Écris ton prénom et ton nom.'; return; }
+  if (!/^[A-Z2-9]{4}$/.test(name)) { $('e-start').textContent = 'Ton code personnel a 4 signes (ex. K7M4). Regarde ta fiche.'; return; }
   if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) {
     $('e-start').textContent = 'Ce navigateur ne peut pas enregistrer. Utilise Chrome, Edge, Firefox ou Safari (récent).';
     return;

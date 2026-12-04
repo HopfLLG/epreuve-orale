@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Épreuve orale – Décris l’image</title>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <main class="wrap">
@@ -16,11 +16,11 @@
     <h1>Épreuve orale · Décris l’image</h1>
     <p class="muted">Classe 9e · Français</p>
     <form id="f-start" autocomplete="off">
-      <label for="in-name">Prénom et nom</label>
-      <input id="in-name" type="text" maxlength="60" required>
+      <label for="in-name">Ton code personnel <span class="muted">(sur ta petite fiche)</span></label>
+      <input id="in-name" type="text" maxlength="12" required autocapitalize="characters" spellcheck="false" placeholder="ex. K7M4" style="text-transform:uppercase;letter-spacing:.15em">
       <label for="in-code">Code de l’épreuve <span class="muted">(au tableau)</span></label>
       <input id="in-code" type="text" maxlength="40" required autocapitalize="off" spellcheck="false">
-      <p class="note mt">Tu as besoin d’un micro (ou d’un casque avec micro). Ton navigateur va te demander l’accès au micro&nbsp;: clique sur <b>Autoriser</b>.</p>
+      <p class="note mt">Tu as besoin d’un micro (ou d’un casque avec micro). Ton navigateur va te demander l’accès au micro&nbsp;: clique sur <b>Autoriser</b>.<br><b>Ne dis pas ton nom</b> dans l’enregistrement.</p>
       <div class="row mt"><button class="btn primary" type="submit" id="b-start">Commencer</button></div>
       <div class="error" id="e-start" role="alert"></div>
     </form>
@@ -93,6 +93,6 @@
   </div>
 </div>
 
-<script type="module" src="js/student.js?v=3"></script>
+<script type="module" src="js/student.js?v=4"></script>
 </body>
 </html>
