@@ -6,7 +6,10 @@ const MIN_S = 120;   // darunter: Rückfrage „wirklich aufhören?“
 const MAX_S = 180;   // automatischer Stopp
 
 const $ = (id) => document.getElementById(id);
-const show = (id) => ['s-start', 's-exam', 's-send', 's-done'].forEach((s) => ($(s).hidden = s !== id));
+const show = (id) => {
+  ['s-start', 's-exam', 's-send', 's-done'].forEach((s) => ($(s).hidden = s !== id));
+  document.body.classList.toggle('compact', id === 's-exam');
+};
 
 const st = {
   name: '', code: '', exam: null,
