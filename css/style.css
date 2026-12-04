@@ -174,3 +174,26 @@ header.top + .wrap .narrow { margin-top: 20px; }
 body.compact .banner { aspect-ratio: 1800 / 220; }
 body.compact .titlebar { display: none; }
 @media (prefers-reduced-motion: reduce) { .banner { transition: none; } }
+
+/* ---------- Mini-Leiste: Uhr + Knopf bleiben beim Scrollen der rechten Spalte sichtbar ---------- */
+.minibar {
+  position: sticky; top: 12px; z-index: 5; height: 60px; margin-bottom: -76px;   /* belegt keinen Platz im Fluss */
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 10px 0 18px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 6px 20px rgba(35, 60, 142, .18);
+  opacity: 0; visibility: hidden; transform: translateY(-6px);
+  transition: opacity .18s ease-out, transform .18s ease-out, visibility 0s linear .18s;
+}
+.minibar.show { opacity: 1; visibility: visible; transform: none; transition: opacity .18s ease-out, transform .18s ease-out; }
+.mb-text { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.mb-phase { font-weight: 800; color: var(--accent); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mb-clock { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 1.35rem; white-space: nowrap; }
+.mb-clock.warn { color: var(--warn); }
+.mbbtn { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
+  background: var(--rec); box-shadow: 0 3px 10px rgba(217, 30, 43, .35); }
+.mbbtn .dot { width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.mbbtn.stop .dot { border-radius: 3px; width: 14px; height: 14px; }
+.mbbtn.live { animation: pulse 1.6s ease-in-out infinite; }
+.mbbtn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .minibar, .minibar.show { transition: none; } .mbbtn.live { animation: none; } }
+@media (max-width: 900px) { .minibar { position: fixed; top: auto; bottom: 14px; left: 14px; right: 14px; margin: 0; } }

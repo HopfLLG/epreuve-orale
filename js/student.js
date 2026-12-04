@@ -197,6 +197,28 @@ function onStopped(part) {
   send();
 }
 
+// ---------- Mini-Leiste (wenn der Aufnahmebereich weggescrollt ist) ----------
+function syncMini() {
+  $('mb-phase').textContent = $('r-phase').textContent;
+  $('mb-clock').textContent = $('r-clock').textContent;
+  $('mb-clock').classList.toggle('warn', $('r-clock').classList.contains('warn'));
+  const b = $('r-btn'), m = $('mb-btn');
+  m.classList.toggle('stop', b.classList.contains('stop'));
+  m.classList.toggle('live', b.classList.contains('live'));
+  m.disabled = b.disabled;
+  m.title = b.getAttribute('aria-label') || '';
+}
+const mo = new MutationObserver(syncMini);
+['r-phase', 'r-clock', 'r-btn'].forEach((id) => mo.observe($(id), { childList: true, characterData: true, subtree: true, attributes: true }));
+$('mb-btn').addEventListener('click', () => $('r-btn').click());
+let recVisible = true;
+const showMini = () => $('minibar').classList.toggle('show', !recVisible && ['prep', 'rec1'].includes(st.phase));
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([e]) => { recVisible = e.isIntersecting; showMini(); }, { threshold: 0.35 })
+    .observe(document.querySelector('.recorder'));
+}
+setInterval(showMini, 500);   // Phasenwechsel (z. B. Abgabe) mitnehmen
+
 // ---------- Abgabe ----------
 async function send() {
   st.phase = 'send';
