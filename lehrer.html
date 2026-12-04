@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Mündliche Prüfung – Lehrkraft</title>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <main class="wrap">
@@ -51,14 +51,15 @@
           </div>
           <p class="muted" id="d-meta"></p>
 
-          <h3 class="mt">Teil 1 · Bildbeschreibung</h3>
+          <h3 class="mt">Bildbeschreibung (Monolog, 2–3 Min.)</h3>
           <div id="d-audio1"></div>
           <div class="transcript" id="d-tr1"></div>
 
-          <h3 class="mt">Teil 2 · Nachfrage</h3>
-          <p class="muted" id="d-q" style="margin-bottom:4px"></p>
-          <div id="d-audio2"></div>
-          <div class="transcript" id="d-tr2"></div>
+          <div id="d-part2" hidden>
+            <h3 class="mt">Teil 2 · Nachfrage <span class="muted" style="text-transform:none;letter-spacing:0">(nur ältere Testabgaben)</span></h3>
+            <div id="d-audio2"></div>
+            <div class="transcript" id="d-tr2"></div>
+          </div>
 
           <div id="d-ai-extra"></div>
 
@@ -84,6 +85,6 @@
   </div>
 </div>
 
-<script type="module" src="js/teacher.js?v=4"></script>
+<script type="module" src="js/teacher.js?v=5"></script>
 </body>
 </html>

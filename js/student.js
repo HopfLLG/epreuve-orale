@@ -1,12 +1,16 @@
 import { EXAM_KEY } from './config.js';
 import { rpc, blobToBase64, fmtTime } from './api.js';
 
+// Sprechzeit (Monolog, keine Nachfrage): 2–3 Minuten
+const MIN_S = 120;   // darunter: Rückfrage „wirklich aufhören?“
+const MAX_S = 180;   // automatischer Stopp
+
 const $ = (id) => document.getElementById(id);
 const show = (id) => ['s-start', 's-exam', 's-send', 's-done'].forEach((s) => ($(s).hidden = s !== id));
 
 const st = {
   name: '', code: '', exam: null,
-  phase: 'start',            // start | prep | rec1 | ready2 | rec2 | send | done
+  phase: 'start',            // start | prep | rec1 | send | done
   stream: null, actx: null, analyser: null,
   mime: '', recorder: null, chunks: [], recStart: 0,
   blobs: [null, null], durs: [0, 0], prepUsed: 0,
@@ -58,9 +62,9 @@ function renderExam() {
   $('img').src = c.image;
   $('img').alt = c.image_alt || '';
   $('t-situation').textContent = c.situation;
-  $('t-task').textContent = c.task;
+  $('t-task').textContent = (c.task || '').replace(/\(environ 2 minutes\)/, '(2 à 3 minutes)');
   const ol = $('t-check'); ol.replaceChildren();
-  (c.checklist || []).forEach((t) => { const li = document.createElement('li'); li.textContent = t; ol.append(li); });
+  [...(c.checklist || []), 'Parle 2 à 3 minutes sans t’arrêter. Il n’y a pas de questions après.'].forEach((t) => { const li = document.createElement('li'); li.textContent = t; ol.append(li); });
   const dl = $('t-words'); dl.replaceChildren();
   (c.words || []).forEach(([fr, de]) => {
     const dt = document.createElement('dt'); dt.textContent = fr;
@@ -135,8 +139,6 @@ $('r-btn').addEventListener('click', () => {
   if (st.actx && st.actx.state === 'suspended') st.actx.resume().catch(() => {});
   if (st.phase === 'prep') { st.prepUsed = Math.round(elapsed()); startRec(1); }
   else if (st.phase === 'rec1') askStop1();
-  else if (st.phase === 'ready2') startRec(2);
-  else if (st.phase === 'rec2') stopRec();
 });
 
 function pickMime() {
@@ -156,31 +158,31 @@ function startRec(part) {
   st.recorder.ondataavailable = (e) => { if (e.data && e.data.size) st.chunks.push(e.data); };
   st.recorder.onstop = () => onStopped(part);
   st.recorder.start(1000);
-  st.phase = part === 1 ? 'rec1' : 'rec2';
-  setSteps(part === 1 ? 2 : 3);
-  $('r-phase').textContent = part === 1 ? 'Enregistrement · Partie 1' : 'Enregistrement · Partie 2';
-  setBtn({ stop: true, live: true, label: part === 1 ? 'Décris l’image… Clique pour arrêter.' : 'Réponds… Clique pour arrêter.' });
-  const max = part === 1 ? (st.exam.max1_s || 240) : (st.exam.max2_s || 120);
+  st.phase = 'rec1';
+  setSteps(2);
+  $('r-phase').textContent = 'Enregistrement · 2 à 3 minutes';
+  setBtn({ stop: true, live: true, label: 'Décris l’image… (au moins 2 minutes)' });
+  let okShown = false;
   tick(() => {
     const t = elapsed();
-    $('r-clock').textContent = fmtTime(t);
-    $('r-clock').classList.toggle('warn', max - t <= 20);
-    if (t >= max) stopRec();
+    $('r-clock').textContent = fmtTime(t) + ' / ' + fmtTime(MAX_S);
+    $('r-clock').classList.toggle('warn', MAX_S - t <= 20);
+    if (t >= MIN_S && !okShown) { okShown = true; $('r-label').textContent = '✓ 2 minutes. Continue ou clique pour terminer.'; }
+    if (t >= MAX_S) stopRec();
   });
 }
 
 function askStop1() {
   const t = elapsed();
-  const min = st.exam.min1_s || 60;
-  if (t >= min) { stopRec(); return; }
+  if (t >= MIN_S) { stopRec(); return; }
   confirmDlg('Tu veux vraiment arrêter ?',
-    `Tu as parlé seulement ${Math.round(t)} secondes. L’image a encore beaucoup de détails !`,
+    `Tu as parlé seulement ${Math.round(t)} secondes. Il faut parler 2 à 3 minutes – l’image a encore beaucoup de détails !`,
     'Oui, arrêter', 'Non, je continue').then((yes) => { if (yes && st.phase === 'rec1') stopRec(); });
 }
 
 function stopRec() {
   if (!st.recorder || st.recorder.state === 'inactive') return;
-  st.durs[st.phase === 'rec1' ? 0 : 1] = Math.round(elapsed());
+  st.durs[0] = Math.round(elapsed());
   clearInterval(st.timer);
   setBtn({ disabled: true, label: '…' });
   st.recorder.stop();
@@ -188,17 +190,8 @@ function stopRec() {
 
 function onStopped(part) {
   st.blobs[part - 1] = new Blob(st.chunks, { type: st.mime });
-  if (part === 1) {
-    st.phase = 'ready2'; setSteps(3);
-    $('r-phase').textContent = 'Partie 2 · Question';
-    $('r-question').textContent = st.exam.question;
-    $('r-question').hidden = false;
-    $('c-check').hidden = true;
-    $('r-clock').textContent = '0:00'; $('r-clock').classList.remove('warn');
-    setBtn({ label: 'Lis la question, puis clique pour répondre.' });
-  } else {
-    send();
-  }
+  setSteps(3);
+  send();
 }
 
 // ---------- Abgabe ----------
@@ -226,7 +219,7 @@ async function send() {
 $('b-retry').addEventListener('click', send);
 
 window.addEventListener('beforeunload', (e) => {
-  if (['prep', 'rec1', 'ready2', 'rec2', 'send'].includes(st.phase)) { e.preventDefault(); e.returnValue = ''; }
+  if (['prep', 'rec1', 'send'].includes(st.phase)) { e.preventDefault(); e.returnValue = ''; }
 });
 
 // ---------- Dialog ----------

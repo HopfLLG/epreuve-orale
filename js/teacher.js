@@ -6,14 +6,14 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 // Raster DS2 Partie I (Landesraster auf 12 P umgerechnet, wie im Bewertungsbogen)
 const CRITERIA = [
   { key: 'inhalt', label: 'Inhalt – Aufgabenerfüllung', max: 4, desc: [
-    ['4', 'ausführlich und präzise: Bild vollständig und geordnet (mind. sechs Details), Wetter/Wirkung, begründete Meinung; Nachfrage differenziert beantwortet'],
-    ['3', 'durchgängig sachgerecht: alle Bildbereiche, Einstieg und Meinung; Nachfrage passend beantwortet'],
-    ['2', 'nachvollziehbar: wichtigste Bildelemente (ca. vier Details), Wirkung oder Meinung ansatzweise; Nachfrage im Wesentlichen beantwortet'],
+    ['4', 'ausführlich und präzise: Bild vollständig und geordnet (mind. sechs Details), Wetter/Wirkung, begründete Meinung; Sprechzeit von 2–3 Min. ergiebig genutzt'],
+    ['3', 'durchgängig sachgerecht: alle Bildbereiche, Einstieg und Meinung; Sprechzeit weitgehend genutzt (ca. 2 Min.)'],
+    ['2', 'nachvollziehbar: wichtigste Bildelemente (ca. vier Details), Wirkung oder Meinung ansatzweise; deutlich kürzer als 2 Min. oder mit Wiederholungen'],
     ['1', 'nur wenige Bildelemente erkannt; Bezug zum Bild eingeschränkt, manchmal unklar'],
     ['0,5', 'Aufgabe nicht verstanden; nur lückenhafte Beiträge'],
   ] },
   { key: 'strategie', label: 'Kommunikative Strategie / Präsentation', max: 2, desc: [
-    ['2', 'gedanklich stringent; klar und flüssig; weitgehend freier Vortrag'],
+    ['2', 'gedanklich stringent; klar und flüssig; weitgehend freier, zusammenhängender Vortrag über 2–3 Min.'],
     ['1,5', 'vorwiegend kohärent und strukturiert; in der Regel sicher und flüssig'],
     ['1', 'grundlegende Struktur erkennbar; z. T. verkürzend/weitschweifend; nicht durchgehend flüssig'],
     ['0,5', 'unstrukturiert; Zusammenhang kaum erkennbar; stockend'],
@@ -31,7 +31,7 @@ const CRITERIA = [
     ['0,5', 'sehr einfach, lückenhaft; häufige Wiederholungen'],
   ] },
   { key: 'grammatik', label: 'Grammatische Strukturen', max: 2, desc: [
-    ['2', 'breites Repertoire (il y a / on voit, à droite du / de la, Adjektive; p.c./imparfait); nahezu fehlerfrei'],
+    ['2', 'breites Repertoire (il y a / on voit, à droite du / de la, Adjektive; je voudrais + Inf., parce que); nahezu fehlerfrei'],
     ['1,5', 'gefestigtes Repertoire; weitgehend frei von Verstößen'],
     ['1', 'grundlegende Strukturen verfügbar; z. T. fehlerhaft'],
     ['0,5', 'auch grundlegende Strukturen nicht durchgängig verfügbar'],
@@ -127,8 +127,8 @@ function renderDetail() {
   $('d-none').hidden = true; $('d-body').hidden = false;
   $('d-name').textContent = s.student;
   const d = new Date(s.created_at);
-  $('d-meta').textContent = `Abgegeben ${d.toLocaleString('de-DE')} · Vorbereitung ${fmtTime(s.prep_s || 0)} · Teil 1 ${fmtTime(s.dur1_s || 0)} · Teil 2 ${fmtTime(s.dur2_s || 0)}`;
-  $('d-q').textContent = '„Qu’est-ce que tu as fait pendant tes dernières vacances ? C’était comment ?“';
+  $('d-meta').textContent = `Abgegeben ${d.toLocaleString('de-DE')} · Vorbereitung ${fmtTime(s.prep_s || 0)} · Sprechzeit ${fmtTime(s.dur1_s || 0)}${(s.dur1_s || 0) < 120 ? ' (unter 2 Min.)' : ''}` + (s.size2 ? ` · Teil 2 ${fmtTime(s.dur2_s || 0)}` : '');
+  $('d-part2').hidden = !s.size2;
 
   audioBlock($('d-audio1'), s, 1);
   audioBlock($('d-audio2'), s, 2);
