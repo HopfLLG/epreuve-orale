@@ -67,7 +67,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-
 .picture img { display: block; width: 100%; height: auto; border-radius: 8px; }
 .situation { font-size: 1.1rem; margin: 14px 4px 2px; }
 .situation b { color: var(--accent); }
-.side { display: grid; gap: 16px; position: sticky; top: 16px; }
+.side { display: grid; gap: 16px; }
+/* Bild bleibt stehen, rechte Spalte scrollt mit der Seite */
+.exam > .stage { position: sticky; top: 16px; }
+.exam > .stage .picture img { max-height: calc(100vh - 130px); width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; }
 .words { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; font-size: .95rem; }
 .words dt { font-weight: 800; }
 .words dd { margin: 0; color: var(--muted); }
@@ -118,7 +121,8 @@ details.rmgroup[open] summary::before { transform: rotate(90deg); }
 
 @media (max-width: 900px) {
   .exam { grid-template-columns: 1fr; }
-  .side { position: static; }
+  .exam > .stage { position: static; }
+  .exam > .stage .picture img { max-height: none; width: 100%; }
   .wrap { padding: 14px 14px 40px; }
 }
 
