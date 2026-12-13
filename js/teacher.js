@@ -41,6 +41,9 @@ const CRITERIA = [
 let tcode = sessionStorage.getItem('or_tcode') || '';
 let data = { exams: [], submissions: [] };
 let selId = null;
+let examKey = sessionStorage.getItem('or_exam') || '';
+const curExam = () => data.exams.find((e) => e.key === examKey) || data.exams[0];
+const examSubs = () => data.submissions.filter((s) => s.exam === curExam()?.key);
 const audioCache = new Map();
 
 // ---------- Anmeldung ----------
@@ -67,15 +70,28 @@ if (tcode) login();
 
 async function load() {
   data = await rpc('or_list', { p_tcode: tcode });
-  const ex = data.exams[0];
+  renderExamHead();
+}
+
+// Kopfzeile + Liste für die gewählte Prüfung
+function renderExamHead() {
+  const ex = curExam();
+  const sel = $('sel-exam');
+  sel.replaceChildren(...data.exams.map((e) => { const o = el('option', null, e.title); o.value = e.key; return o; }));
+  if (ex) sel.value = ex.key;
+  $('l-exam').hidden = data.exams.length < 2;
   $('t-exam').textContent = ex ? ex.title : '–';
   $('cb-open').checked = !!ex?.open;
   renderList();
-  if (selId && data.submissions.some((s) => s.id === selId)) renderDetail(); else showNone();
+  if (selId && examSubs().some((s) => s.id === selId)) renderDetail(); else { selId = null; showNone(); }
 }
+$('sel-exam').addEventListener('change', () => {
+  examKey = $('sel-exam').value; sessionStorage.setItem('or_exam', examKey);
+  renderExamHead();
+});
 
 $('cb-open').addEventListener('change', async () => {
-  const ex = data.exams[0]; if (!ex) return;
+  const ex = curExam(); if (!ex) return;
   try { await rpc('or_set_open', { p_tcode: tcode, p_exam: ex.key, p_open: $('cb-open').checked }); ex.open = $('cb-open').checked;
     toast(ex.open ? 'Abgabe geöffnet' : 'Abgabe geschlossen'); }
   catch (e) { $('cb-open').checked = !$('cb-open').checked; toast(e.message); }
@@ -97,7 +113,7 @@ function status(s) {
 }
 function renderList() {
   const tb = $('t-list'); tb.replaceChildren();
-  const subs = data.submissions;
+  const subs = examSubs();
   $('t-empty').hidden = subs.length > 0;
   const nAi = subs.filter((s) => s.ai && !s.final).length, nNew = subs.filter((s) => !s.ai && !s.final).length;
   $('t-summary').textContent = `${subs.length} Abgaben · ${nNew} ohne Vorschlag · ${nAi} mit Vorschlag, noch nicht bestätigt · `
@@ -241,7 +257,7 @@ $('b-del').addEventListener('click', async () => {
 // Tabelle für DS2_9e_Auswertung.xlsx: Name · 1 Oral Inhalt · 1 Oral Sprache
 $('b-copy').addEventListener('click', async () => {
   const rows = [['Code', '1 Oral Inhalt', '1 Oral Sprache', 'Summe', 'Note (ca.)', 'Status']];
-  data.submissions.forEach((s) => {
+  examSubs().forEach((s) => {
     const p = s.final || aiPoints(s.ai);
     if (!p) { rows.push([s.student, '', '', '', 'neu']); return; }
     const spr = ['strategie', 'aussprache', 'wortschatz', 'grammatik'].reduce((a, k) => a + (Number(p[k]) || 0), 0);

@@ -1,6 +1,9 @@
 import { EXAM_KEY } from './config.js';
 import { rpc, blobToBase64, fmtTime } from './api.js';
 
+// Welche Prüfung? <body data-exam="…"> (z. B. epreuve-2.html), sonst der Standard aus config.js
+const EXAM = document.body.dataset.exam || EXAM_KEY;
+
 // Sprechzeit (Monolog, keine Nachfrage): 2–3 Minuten
 const MIN_S = 120;   // darunter: Rückfrage „wirklich aufhören?“
 const MAX_S = 180;   // automatischer Stopp
@@ -35,7 +38,7 @@ $('f-start').addEventListener('submit', async (ev) => {
   try { st.actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { st.actx = null; }
   $('b-start').disabled = true;
   try {
-    const res = await rpc('or_open', { p_exam: EXAM_KEY, p_code: code });
+    const res = await rpc('or_open', { p_exam: EXAM, p_code: code });
     st.exam = res.content; st.name = name; st.code = code;
   } catch (e) {
     $('b-start').disabled = false;
@@ -64,15 +67,31 @@ function renderExam() {
   $('t-who').textContent = st.name;
   $('img').src = c.image;
   $('img').alt = c.image_alt || '';
+  // Titel und Urheber des Bildes (falls in der Aufgabe angegeben)
+  $('t-credit').hidden = !c.image_title;
+  $('t-imgtitle').textContent = c.image_title ? `« ${c.image_title} »` : '';
+  $('t-imgby').textContent = c.image_credit ? ` · ${c.image_credit}` : '';
   $('t-situation').textContent = c.situation;
   $('t-task').textContent = (c.task || '').replace(/\(environ 2 minutes\)/, '(2 à 3 minutes)');
   const ol = $('t-check'); ol.replaceChildren();
   [...(c.checklist || []), 'Parle 2 à 3 minutes sans t’arrêter. Il n’y a pas de questions après.'].forEach((t) => { const li = document.createElement('li'); li.textContent = t; ol.append(li); });
-  const dl = $('t-words'); dl.replaceChildren();
-  (c.words || []).forEach(([fr, de]) => {
-    const dt = document.createElement('dt'); dt.textContent = fr;
-    const dd = document.createElement('dd'); dd.textContent = de;
-    dl.append(dt, dd);
+  // Wortliste: einfach (words) oder nach Themen gruppiert (word_groups), je Wort [fr, de, Lautschrift?]
+  const wordList = (items) => {
+    const dl = document.createElement('dl'); dl.className = 'words';
+    items.forEach(([fr, de, ipa]) => {
+      const dt = document.createElement('dt'); dt.textContent = fr;
+      if (ipa) { const s = document.createElement('span'); s.className = 'ipa'; s.textContent = `[${ipa}]`; dt.append(' ', s); }
+      const dd = document.createElement('dd'); dd.textContent = de; dd.lang = 'de';
+      dl.append(dt, dd);
+    });
+    return dl;
+  };
+  const tw = $('t-words'); tw.replaceChildren();
+  if (c.words?.length) tw.append(wordList(c.words));
+  (c.word_groups || []).forEach((g) => {
+    const d = document.createElement('details'); d.className = 'rmgroup'; d.open = true;
+    const s = document.createElement('summary'); s.textContent = g.title;
+    d.append(s, wordList(g.items)); tw.append(d);
   });
   const rm = $('t-rm'); rm.replaceChildren();
   (c.redemittel || []).forEach((g, i) => {
@@ -228,7 +247,7 @@ async function send() {
   try {
     const [a1, a2] = await Promise.all([blobToBase64(st.blobs[0]), st.blobs[1] ? blobToBase64(st.blobs[1]) : '']);
     await rpc('or_submit', {
-      p_exam: EXAM_KEY, p_code: st.code, p_student: st.name, p_mime: st.mime,
+      p_exam: EXAM, p_code: st.code, p_student: st.name, p_mime: st.mime,
       p_audio1: a1, p_audio2: a2 || null,
       p_prep: st.prepUsed, p_dur1: st.durs[0], p_dur2: st.durs[1],
     }, { timeoutMs: 180000 });
