@@ -66,6 +66,7 @@ function renderExam() {
   const c = st.exam;
   $('t-who').textContent = st.name;
   $('img').src = c.image;
+  document.querySelector('.exam').classList.toggle('wide', !!c.image_wide);   // breites Bild mit Beschriftung
   $('img').alt = c.image_alt || '';
   // Titel und Urheber des Bildes (falls in der Aufgabe angegeben)
   $('t-credit').hidden = !c.image_title;

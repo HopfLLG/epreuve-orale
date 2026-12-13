@@ -78,6 +78,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-
 details.rmgroup .words { margin: 4px 0; }
 .credit { margin: 8px 4px 0; font-size: .95rem; color: var(--muted); text-align: center; }
 .credit b { color: var(--ink); }
+/* Breites Bild mit Beschriftung: Bildspalte größer, damit die Wörter am Rand lesbar sind */
+@media (min-width: 901px) {
+  .wrap:has(.exam.wide) { max-width: 1560px; }
+  .exam.wide { grid-template-columns: minmax(0, 1fr) clamp(290px, 27vw, 400px); }
+}
 /* Platz für Bildtitel + Aufgabe unter dem Bild lassen */
 @media (min-width: 901px) { .exam > .stage .picture:has(.credit:not([hidden])) img { max-height: calc(100vh - 190px); } }
 .rm { margin: 0; padding: 0; list-style: none; }
